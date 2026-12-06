@@ -83,15 +83,49 @@ function calculateResults (tagsSet){
             });       
         }
     });
+    result.sort((a, b) => {
+        if (b.minRarity !== a.minRarity) {
+            return b.minRarity - a.minRarity;
+        }
+        return b.tags.length - a.tags.length;
+    })
     return result;
 };
 
 function renderResults(results) {
     resultsContainer.replaceChildren();
+    if (selectedTags.size === 0) {
+        const placeholder = document.createElement('p');
+        placeholder.classList.add('placeholder-text');
+        placeholder.textContent = 'Выберите теги выше, чтобы увидеть подходящих оперативников';
+        resultsContainer.appendChild(placeholder);
+        return;
+    }
+    if (results.length === 0) {
+        const empty = document.createElement('p');
+            empty.classList.add('placeholder-text');
+            empty.textContent = 'Подходящих комбинаций не найдено';
+            resultsContainer.appendChild(empty);
+            return;
+    }
     results.forEach((item) => {
-        const line = document.createElement('p');
-        const names = item.operators.map((op) => `${op.name} (${op.rarity}*)`).join(', ');
-        line.textContent = `[${item.tags.join('+')}]: ${names}`;
-        resultsContainer.appendChild(line);
+        const card = document.createElement('div');
+        card.classList.add('result-card');
+
+        const tagsHeader = document.createElement('p');
+        tagsHeader.classList.add('combo-tags');
+        tagsHeader.textContent = `[${item.tags.join('+')}]:`;
+        const operatorsList = document.createElement('div');
+        operatorsList.classList.add('operators-list');
+
+        item.operators.forEach((op) => {
+            const badge = document.createElement('span');
+            badge.classList.add('op-badge', `rarity-${op.rarity}`);
+            badge.textContent = `${op.name} (${op.rarity}*)`;
+            operatorsList.appendChild(badge);
+        });
+        card.appendChild(tagsHeader);
+        card.appendChild(operatorsList);
+        resultsContainer.appendChild(card);
     });
 }
